@@ -1,0 +1,6 @@
+/* Long formulas on their own line scroll on small screens instead of widening the page.
+   Inline formulas (span.arithmatex) are left alone: scrolling would draw a bar under each one. */
+div.arithmatex {
+  overflow-x: auto;
+  overflow-y: hidden;
+}

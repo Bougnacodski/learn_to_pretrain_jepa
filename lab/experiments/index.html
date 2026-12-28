@@ -1,0 +1,1237 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A short course on Joint-Embedding Predictive Architectures, and a lab to train a very small one">
+      
+      
+        <meta name="author" content="Mathieu Besson">
+      
+      
+        <link rel="canonical" href="https://bougnacodski.github.io/learn_to_pretrain_jepa/lab/experiments/">
+      
+      
+        <link rel="prev" href="../build/">
+      
+      
+        <link rel="next" href="../further/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
+    
+    
+      
+        <title>2. Train it, then break it - Learn to pre-train a JEPA</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#lab-2-train-it-then-break-it" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="Learn to pre-train a JEPA" class="md-header__button md-logo" aria-label="Learn to pre-train a JEPA" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            Learn to pre-train a JEPA
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              2. Train it, then break it
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Bougnacodski/learn_to_pretrain_jepa" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Bougnacodski/learn_to_pretrain_jepa
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="Learn to pre-train a JEPA" class="md-nav__button md-logo" aria-label="Learn to pre-train a JEPA" data-md-component="logo">
+      
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
+
+    </a>
+    Learn to pre-train a JEPA
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Bougnacodski/learn_to_pretrain_jepa" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Bougnacodski/learn_to_pretrain_jepa
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Course
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Course
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course/why/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Why predict representations?
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course/anatomy/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Inside a JEPA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course/collapse/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Collapse
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course/family/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    4. From I-JEPA to world models
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../course/safety/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    5. What it teaches about AI safety
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Lab
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Lab
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    1. Build the mini-JEPA
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Train it, then break it
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    2. Train it, then break it
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#write-down-your-predictions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Write down your predictions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-the-curves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the curves
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#question-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question the model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-case-in-between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The case in between
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wrap-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wrap up
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../further/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    3. Going further
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../resources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Resources
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#write-down-your-predictions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Write down your predictions
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Run
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#read-the-curves" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Read the curves
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#question-the-model" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Question the model
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-case-in-between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The case in between
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#wrap-up" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Wrap up
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="lab-2-train-it-then-break-it">Lab 2. Train it, then break it<a class="headerlink" href="#lab-2-train-it-then-break-it" title="Permanent link">&para;</a></h1>
+<p>Three trainings that differ only in how the target is computed:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>Target computed by</th>
+<th>Gradient through the target?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ema</code></td>
+<td>a slow copy of the encoder</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>stopgrad</code></td>
+<td>the encoder itself</td>
+<td>no</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td>the encoder itself</td>
+<td>yes</td>
+</tr>
+</tbody>
+</table>
+<p>Each run prints four numbers every 100 steps:</p>
+<ul>
+<li><strong>loss</strong>: the training loss;</li>
+<li><strong>spread</strong> and <strong>effective rank</strong>: your two alarms, computed on 1,000 clips kept apart. Each
+  clip is summarised by the average of its 32 visible tokens;</li>
+<li><strong>skill</strong>: how much better the prediction is than always answering the average target. 1 is
+  perfect, 0 is no better than the average. It uses no label either.</li>
+</ul>
+<h2 id="write-down-your-predictions">Write down your predictions<a class="headerlink" href="#write-down-your-predictions" title="Permanent link">&para;</a></h2>
+<p>Before running anything, answer in a file. Two minutes are enough, and it is what makes the
+results instructive.</p>
+<ol>
+<li>Which variant will have the lowest loss at the end?</li>
+<li>Which one will have the highest effective rank?</li>
+<li>Will the <code>ema</code> loss fall all the way through?</li>
+<li>For which variants will a probe read the ball's <strong>velocity</strong> better than from raw pixels?</li>
+</ol>
+<h2 id="run">Run<a class="headerlink" href="#run" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>train.py<span class="w"> </span>--variant<span class="w"> </span>ema
+python<span class="w"> </span>train.py<span class="w"> </span>--variant<span class="w"> </span>stopgrad
+python<span class="w"> </span>train.py<span class="w"> </span>--variant<span class="w"> </span>none
+</code></pre></div>
+<p>A run does 1,500 steps. On a 2.1 GHz server processor, without a graphics
+card, ours took four to five minutes each on a single core. With four cores, count about two.</p>
+<div class="admonition tip">
+<p class="admonition-title">On a Mac</p>
+<p><code>--device mps</code> uses the Apple graphics chip. We have not tested it. Time it with
+<code>--steps 200 --name test</code> on both devices, and keep the faster one.</p>
+</div>
+<p>Then draw the curves:</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>plot.py<span class="w"> </span>curves<span class="w"> </span>runs/ema<span class="w"> </span>runs/stopgrad<span class="w"> </span>runs/none<span class="w">      </span><span class="c1"># writes curves.png</span>
+</code></pre></div>
+<h2 id="read-the-curves">Read the curves<a class="headerlink" href="#read-the-curves" title="Permanent link">&para;</a></h2>
+<details class="success">
+<summary>Our curves (open after your own runs)</summary>
+<p><img alt="Three charts: training loss, spread between clips and effective rank, for the three variants" src="../../images/curves.png" /></p>
+<p>At step 1,500, with seed 0:</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th style="text-align: right;">Loss</th>
+<th style="text-align: right;">Spread</th>
+<th style="text-align: right;">Effective rank</th>
+<th style="text-align: right;">Skill</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ema</code></td>
+<td style="text-align: right;">0.295</td>
+<td style="text-align: right;">0.338</td>
+<td style="text-align: right;">20.8</td>
+<td style="text-align: right;">0.56</td>
+</tr>
+<tr>
+<td><code>stopgrad</code></td>
+<td style="text-align: right;">0.297</td>
+<td style="text-align: right;">0.075</td>
+<td style="text-align: right;">32.2</td>
+<td style="text-align: right;">−0.02</td>
+</tr>
+<tr>
+<td><code>none</code></td>
+<td style="text-align: right;">0.0004</td>
+<td style="text-align: right;">0.0005</td>
+<td style="text-align: right;">33.3</td>
+<td style="text-align: right;">−0.08</td>
+</tr>
+</tbody>
+</table>
+<p>Your numbers will differ a little from one machine to another. The orders of magnitude should
+not.</p>
+</details>
+<p>Questions to answer from your own curves:</p>
+<ol>
+<li>Rank the variants by loss, then by effective rank. What would you conclude if you had only one
+   of these two curves?</li>
+<li>When does the spread of <code>none</code> give the alarm? What does its loss look like at that moment?</li>
+<li>What does the <code>ema</code> loss do after step 300? And the skill?</li>
+</ol>
+<details class="question">
+<summary>Answers</summary>
+<ol>
+<li><code>none</code> wins on both. Its loss is hundreds of times lower and its effective rank is higher.
+   With only these two curves, you would pick the model that learned nothing.</li>
+<li>From step 100: the spread has fallen from 0.19 to 0.01, while the loss looks like a
+   very successful training.</li>
+<li>The loss <em>rises</em> slightly, from 0.26 to 0.30, while the skill climbs from 0.14 to 0.56. The
+   target becomes richer, so there is more to predict.</li>
+</ol>
+</details>
+<details class="question">
+<summary>Why is the effective rank of the collapsed model so high?</summary>
+<p>All its representations are almost the same point, with tiny differences left in many
+directions. Effective rank looks at the <em>proportions</em> between singular values and ignores
+their size. Multiply all the representations by 0.001 and it does not move.</p>
+</details>
+<h2 id="question-the-model">Question the model<a class="headerlink" href="#question-the-model" title="Permanent link">&para;</a></h2>
+<p>Now for the direct test. What does each model know about the ball?</p>
+<div class="highlight"><pre><span></span><code>python<span class="w"> </span>measure.py<span class="w"> </span>runs/ema<span class="w"> </span>runs/stopgrad<span class="w"> </span>runs/none
+</code></pre></div>
+<p>The probe reads two representations: what the model has <strong>seen</strong> (frames 3-4) and what it
+<strong>imagined</strong> (its own prediction for frames 7-8, which it never saw). The score is <span class="arithmatex">\(R^2\)</span>: 1 is a
+perfect reading, 0 is no better than answering the average.</p>
+<details class="success">
+<summary>Our results (open after your own runs)</summary>
+<table>
+<thead>
+<tr>
+<th></th>
+<th style="text-align: right;">Position, frame 4</th>
+<th style="text-align: right;">Velocity, frame 4</th>
+<th style="text-align: right;">Position, frame 8</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>raw pixels, frames 1-4</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">0.64</td>
+</tr>
+<tr>
+<td>untrained: seen</td>
+<td style="text-align: right;">0.84</td>
+<td style="text-align: right;">0.03</td>
+<td style="text-align: right;">0.61</td>
+</tr>
+<tr>
+<td>untrained: imagined</td>
+<td style="text-align: right;">0.71</td>
+<td style="text-align: right;">0.24</td>
+<td style="text-align: right;">0.54</td>
+</tr>
+<tr>
+<td><strong>ema: seen</strong></td>
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.67</td>
+<td style="text-align: right;">0.89</td>
+</tr>
+<tr>
+<td><strong>ema: imagined</strong></td>
+<td style="text-align: right;">0.97</td>
+<td style="text-align: right;">0.68</td>
+<td style="text-align: right;">0.92</td>
+</tr>
+<tr>
+<td>stopgrad: seen</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.43</td>
+<td style="text-align: right;">0.79</td>
+</tr>
+<tr>
+<td>stopgrad: imagined</td>
+<td style="text-align: right;">0.95</td>
+<td style="text-align: right;">0.60</td>
+<td style="text-align: right;">0.85</td>
+</tr>
+<tr>
+<td>none: seen</td>
+<td style="text-align: right;">0.48</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.30</td>
+</tr>
+<tr>
+<td>none: imagined</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0.00</td>
+</tr>
+</tbody>
+</table>
+<p>Velocity and position in frame 8 are the interesting columns: they require an understanding of
+motion, which nobody ever asked for.</p>
+<p>We ran everything again with <code>--seed 1</code>. <code>ema</code> barely moves: 0.64 for velocity and 0.88 for
+position in frame 8 on its "seen" row. <code>none</code> collapses again. <code>stopgrad</code> changes a lot: its
+velocity score drops from 0.43 to 0.00.</p>
+</details>
+<ol>
+<li>Position in frame 4 scores 0.84 with an <strong>untrained</strong> encoder. What does that say about a paper
+   that would report only "our model reads position with a score of 0.96"?</li>
+<li>Why does the healthy model beat the raw pixels, when it has no information that the pixels
+   lack?</li>
+<li>The collapsed model still scores 0.48 on position from what it has seen. How can that be?</li>
+</ol>
+<details class="question">
+<summary>Answers</summary>
+<ol>
+<li>Most of that score has nothing to do with training. Without the control, the claim is
+   misleading.</li>
+<li>A linear probe can only read what is laid out <em>linearly</em>. The information was in the
+   pixels. Pre-training reorganised it, because predicting the future requires it.</li>
+<li>The collapse is not total: tiny differences between clips remain, and the probe rescales
+   every number before reading. It works like a microscope. The information is there, but
+   squeezed into variations hundreds of times smaller than in the healthy model. What the
+   model <em>imagines</em>, on the other hand, contains nothing at all.</li>
+</ol>
+</details>
+<h2 id="the-case-in-between">The case in between<a class="headerlink" href="#the-case-in-between" title="Permanent link">&para;</a></h2>
+<p>Look at <code>stopgrad</code> again. Its spread is about 4.5 times smaller than that of <code>ema</code>, its rank
+is higher, and its skill is close to 0. Yet the probes show that it did learn something, at least
+with seed 0. With seed 1, it reads velocity no better than chance, and its rank is <em>lower</em> than that
+of <code>ema</code> (15 against 22).</p>
+<p>Is it a collapse? There is no official threshold. This is the situation you would meet in
+practice: not a clear failure, but measures that disagree. Decide what you would do if the model
+were expensive to train again, then compare with your answers to
+<a href="../../course/safety/#to-think-about">chapter 5</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">What this lab does not show</p>
+<p>That <code>stopgrad</code> always does worse than <code>ema</code>, or that <code>none</code> always collapses. We tried one
+small architecture, one kind of video, and two seeds.</p>
+</div>
+<h2 id="wrap-up">Wrap up<a class="headerlink" href="#wrap-up" title="Permanent link">&para;</a></h2>
+<p>In a few sentences each:</p>
+<ul>
+<li>which of your four predictions were wrong, and why;</li>
+<li>which alarm you would keep if you could keep only one;</li>
+<li>one situation outside JEPAs where a good number hides the same kind of failure.</li>
+</ul>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+    
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+          
+          <a href="../build/" class="md-footer__link md-footer__link--prev" aria-label="Previous: 1. Build the mini-JEPA">
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+            </div>
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Previous
+              </span>
+              <div class="md-ellipsis">
+                1. Build the mini-JEPA
+              </div>
+            </div>
+          </a>
+        
+        
+          
+          <a href="../further/" class="md-footer__link md-footer__link--next" aria-label="Next: 3. Going further">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                3. Going further
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.sections", "navigation.footer", "navigation.top", "content.code.copy", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+        <script src="../../javascripts/mathjax.js"></script>
+      
+        <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+      
+    
+  </body>
+</html>
