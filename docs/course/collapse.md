@@ -71,9 +71,16 @@ falls quickly while the representations are not yet useful
 representations \(Z\) with \(D\) columns:
 
 - **variance**: each column must keep a standard deviation of at least 1,
-  \(\;v(Z) = \frac1D\sum_j \max\big(0,\, 1 - \sqrt{\operatorname{Var}(Z_j) + \varepsilon}\big)\);
+
+    \[
+    v(Z) = \frac1D\sum_j \max\big(0,\, 1 - \sqrt{\operatorname{Var}(Z_j) + \varepsilon}\big);
+    \]
+
 - **covariance**: different columns must not repeat each other,
-  \(\;c(Z) = \frac1D\sum_{i\ne j} \operatorname{Cov}(Z)_{ij}^2\).
+
+    \[
+    c(Z) = \frac1D\sum_{i\ne j} \operatorname{Cov}(Z)_{ij}^2 .
+    \]
 
 The first term prevents complete collapse, the second dimensional collapse. The EMA copy and the
 stop-gradient are no longer needed.
