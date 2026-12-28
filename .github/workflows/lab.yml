@@ -1,0 +1,31 @@
+name: Lab
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyTorch (CPU) and the website tools
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r lab/requirements.txt -r docs/requirements.txt
+      - name: Check the reference answers
+        run: python check.py --solutions
+        working-directory: lab
+      - name: Run a very short training, from start to finish
+        run: |
+          python train.py --solutions --variant ema --steps 20 --clips 200
+          python train.py --solutions --variant none --steps 20 --clips 200
+          python measure.py runs/ema runs/none
+          python plot.py curves runs/ema runs/none
+        working-directory: lab
+      - name: Build the website (warnings are errors)
+        run: mkdocs build --strict
