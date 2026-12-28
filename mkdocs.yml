@@ -1,0 +1,71 @@
+site_name: Learn to pre-train a JEPA
+site_description: A short course on Joint-Embedding Predictive Architectures, and a lab to train a very small one
+site_author: Mathieu Besson
+site_url: https://bougnacodski.github.io/learn_to_pretrain_jepa/
+repo_url: https://github.com/Bougnacodski/learn_to_pretrain_jepa
+repo_name: Bougnacodski/learn_to_pretrain_jepa
+edit_uri: edit/main/docs/
+
+nav:
+  - Home: index.md
+  - Course:
+      - 1. Why predict representations?: course/why.md
+      - 2. Inside a JEPA: course/anatomy.md
+      - 3. Collapse: course/collapse.md
+      - 4. From I-JEPA to world models: course/family.md
+      - 5. What it teaches about AI safety: course/safety.md
+  - Lab:
+      - 1. Build the mini-JEPA: lab/build.md
+      - 2. Train it, then break it: lab/experiments.md
+      - 3. Going further: lab/further.md
+  - Resources: resources.md
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.top
+    - content.code.copy
+    - toc.follow
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.arithmatex:
+      generic: true
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js
+
+validation:
+  links:
+    anchors: warn

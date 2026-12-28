@@ -1,0 +1,10 @@
+/* Long formulas scroll on small screens instead of widening the page. */
+.arithmatex {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+span.arithmatex {
+  display: inline-block;
+  vertical-align: middle;
+}
